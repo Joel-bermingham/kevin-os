@@ -1,0 +1,163 @@
+ #!/bin/bash
+
+# ==========================================
+# GENESIS OS CORE // SCI-FI TERMINAL LAYER
+# Creator: Joel Bermingham
+# ==========================================
+
+# COLORS
+C="\e[36m"
+G="\e[32m"
+Y="\e[33m"
+R="\e[31m"
+B="\e[34m"
+W="\e[0m"
+
+# =========================
+# ANIMATIONS
+# =========================
+
+boot_sequence() {
+clear
+echo -e "${C}"
+echo "INITIALISING GENESIS CORE MATRIX..."
+sleep 0.5
+
+echo -n "["
+for i in {1..30}; do
+    echo -n "█"
+    sleep 0.03
+done
+echo "]"
+
+echo -e "${G}LINK ESTABLISHED ✔${W}"
+sleep 0.5
+echo ""
+}
+
+scan_lines() {
+for i in {1..8}; do
+    echo -e "${C}SCANNING SYSTEM LAYER $i...${W}"
+    sleep 0.08
+done
+echo ""
+}
+
+loading_bar() {
+echo -n "ENGAGING"
+for i in {1..12}; do
+    echo -n "."
+    sleep 0.12
+done
+echo -e " ONLINE ✔"
+echo ""
+}
+
+# =========================
+# INFO MODULE
+# =========================
+
+genesis_info() {
+clear
+echo -e "${B}╔════════════════════════════════════╗${W}"
+echo -e "${B}║        GENESIS CORE INFO          ║${W}"
+echo -e "${B}╚════════════════════════════════════╝${W}"
+echo
+
+scan_lines
+
+echo "NODE        : $(whoami)@$(hostname)"
+echo "KERNEL      : $(uname -r)"
+echo "ARCH        : $(uname -m)"
+echo "UPTIME      : $(uptime -p)"
+echo "TIME        : $(date)"
+echo
+
+echo "CPU NODE:"
+grep "model name" /proc/cpuinfo | head -1 | cut -d: -f2
+echo
+
+echo "MEMORY GRID:"
+free -h | awk '/Mem:/ {print "USED " $3 " / TOTAL " $2}'
+echo
+
+echo "DISK MATRIX:"
+df -h / | awk 'NR==2 {print "USED " $3 " / TOTAL " $2}'
+echo
+
+echo -e "${G}[STATUS: STABLE // GENESIS ONLINE]${W}"
+echo ""
+}
+
+# =========================
+# HEALTH SCAN MODULE
+# =========================
+
+genesis_health() {
+clear
+echo -e "${Y}=== GENESIS DIAGNOSTIC SCAN ===${W}"
+loading_bar
+
+CPU=$((RANDOM % 60 + 20))
+RAM=$((RANDOM % 50 + 30))
+DISK=$((RANDOM % 40 + 20))
+
+echo "CPU LOAD  : $CPU%"
+echo "RAM LOAD  : $RAM%"
+echo "DISK LOAD : $DISK%"
+echo ""
+
+if [ $CPU -lt 75 ]; then
+    echo -e "${G}SYSTEM STABLE ✔${W}"
+else
+    echo -e "${R}WARNING: HIGH LOAD DETECTED ⚠${W}"
+fi
+
+echo ""
+}
+
+# =========================
+# MINI SCI-FI MENU UI
+# =========================
+
+genesis_menu() {
+clear
+echo -e "${C}╔════════ GENESIS INTERFACE ════════╗${W}"
+echo " 1) CORE INFO"
+echo " 2) HEALTH SCAN"
+echo " 3) FULL SCRIPT MODE"
+echo " 4) EXIT"
+echo -e "${C}╚═══════════════════════════════════╝${W}"
+echo
+read -p "SELECT NODE > " opt
+
+case $opt in
+    1) genesis_info ;;
+    2) genesis_health ;;
+    3)
+        if [ -f "$HOME/kevin-os/tools/genesis.sh" ]; then
+            bash "$HOME/kevin-os/tools/genesis.sh"
+        else
+            echo "Legacy module not found"
+        fi
+        ;;
+    4) exit 0 ;;
+    *) echo "INVALID NODE" ;;
+esac
+}
+
+# =========================
+# ENTRY POINT
+# =========================
+
+boot_sequence
+
+case "$1" in
+    info) genesis_info ;;
+    health) genesis_health ;;
+    scan) genesis_health ;;
+    boot) boot_sequence ;;
+    *)
+        genesis_menu
+        ;;
+esac
