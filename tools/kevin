@@ -1,0 +1,230 @@
+#!/bin/bash
+
+VERSION="26.06.0.2-beta"
+SERIES="Genesis"
+
+# =========================
+# MODULES (FUNCTIONS)
+# =========================
+
+cpu_check() {
+    echo "🧠 CPU:"
+    lscpu | grep "Model name" | head -n 1
+    echo ""
+}
+
+ram_check() {
+    echo "💾 Memory:"
+    free -h | grep Mem
+    echo ""
+}
+
+disk_check() {
+    echo "💽 Disk:"
+    df -h / | tail -n 1
+    echo ""
+}
+
+network_check() {
+    echo "🌐 Internet:"
+    ping -c 1 8.8.8.8 > /dev/null 2>&1
+    if [ $? -eq 0 ]; then
+        echo "OK"
+    else
+        echo "FAIL"
+    fi
+    echo ""
+}
+
+docker_check() {
+    echo "🐳 Docker:"
+    if command -v docker > /dev/null 2>&1; then
+        echo "Installed"
+    else
+        echo "Missing"
+    fi
+    echo ""
+}
+
+health_score() {
+    SCORE=100
+
+    USAGE=$(df / | tail -1 | awk '{print $5}' | sed 's/%//')
+    if [ "$USAGE" -gt 80 ]; then
+        SCORE=$((SCORE-20))
+    fi
+
+    if ! command -v docker > /dev/null 2>&1; then
+        SCORE=$((SCORE-10))
+    fi
+
+    echo "⚡ System Score: $SCORE / 100"
+
+    if [ "$SCORE" -ge 90 ]; then
+        echo "Status: Excellent"
+    elif [ "$SCORE" -ge 70 ]; then
+        echo "Status: Good"
+    else
+        echo "Status: Needs Attention"
+    fi
+
+    echo ""
+}
+
+doctor_full() {
+    echo "=================================="
+    echo "   Kevin OS FULL SYSTEM REPORT"
+    echo "=================================="
+    echo ""
+
+    # =========================
+    # SYSTEM HEALTH
+    # =========================
+
+    echo "🧠 CPU:"
+    lscpu | grep "Model name" | head -n 1
+    echo ""
+
+    echo "💾 Memory:"
+    free -h | grep Mem
+    echo ""
+
+    echo "💽 Disk:"
+    df -h / | tail -n 1
+    echo ""
+
+    echo "⏱ Uptime:"
+    uptime -p
+    echo ""
+
+    echo "📊 Load Average:"
+    uptime | awk -F'load average:' '{ print $2 }'
+    echo ""
+
+    echo "🌐 Internet:"
+    ping -c 1 8.8.8.8 > /dev/null 2>&1
+    if [ $? -eq 0 ]; then
+        echo "OK"
+    else
+        echo "FAIL"
+    fi
+    echo ""
+
+    # =========================
+    # SECURITY LAYER
+    # =========================
+
+    echo "🔒 Security Check:"
+
+    # Firewall (basic detection)
+    if command -v ufw > /dev/null 2>&1; then
+        echo "Firewall (ufw): Installed"
+    else
+        echo "Firewall: Not detected"
+    fi
+
+    # SSH check
+    if systemctl is-active --quiet ssh 2>/dev/null; then
+        echo "SSH: Active"
+    else
+        echo "SSH: Inactive / Not detected"
+    fi
+
+    # Docker
+    if command -v docker > /dev/null 2>&1; then
+        echo "Docker: Installed"
+    else
+        echo "Docker: Missing"
+    fi
+
+    echo ""
+
+    # =========================
+    # RISK SCORE
+    # =========================
+
+    SCORE=100
+
+    USAGE=$(df / | tail -1 | awk '{print $5}' | sed 's/%//')
+    if [ "$USAGE" -gt 80 ]; then
+        SCORE=$((SCORE-20))
+    fi
+
+    if ! command -v docker > /dev/null 2>&1; then
+        SCORE=$((SCORE-10))
+    fi
+
+    if ! command -v ufw > /dev/null 2>&1; then
+        SCORE=$((SCORE-10))
+    fi
+
+    echo "⚡ System Score: $SCORE / 100"
+
+    if [ "$SCORE" -ge 90 ]; then
+        echo "Status: Excellent"
+    elif [ "$SCORE" -ge 70 ]; then
+        echo "Status: Good"
+    else
+        echo "Status: Needs Attention"
+    fi
+
+    echo ""
+}
+
+# =========================
+# COMMAND ROUTER
+# =========================
+
+case "$1" in
+
+help)
+    echo "Kevin OS CLI"
+    echo "Kevin OS CLI $VERSION ($SERIES) - Beta 2"
+    echo ""
+    echo "Commands:"
+    echo "  help"
+    echo "  version"
+    echo "  doctor"
+    echo "  update"
+    echo "  install"
+    echo "  fix"
+    ;;
+
+version)
+    echo "Kevin OS CLI $VERSION ($SERIES) - Beta 2"
+    ;;
+
+doctor)
+    if [ "$2" = "--full" ]; then
+        doctor_full
+    else
+        echo "Run: kevin doctor --full"
+    fi
+    ;;
+
+update)
+    echo "Checking for updates..."
+    echo "Kevin OS is up to date (simulated)."
+    ;;
+
+install)
+    echo "Installer system not built yet."
+    echo "Future: package manager for Kevin OS."
+    ;;
+
+fix)
+    echo "Running system repair..."
+    echo "No real repair actions yet (simulation mode)."
+    ;;
+
+"")
+    echo "Kevin OS CLI"
+    echo "Type 'kevin help' for commands."
+    ;;
+
+*)
+    echo "Unknown command: $1"
+    echo "Type 'kevin help' for help."
+    ;;
+
+esac
