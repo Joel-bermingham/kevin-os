@@ -1,0 +1,38 @@
+# =========================
+# Kevin OS - Git Ignore
+# =========================
+
+# Linux system files
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# OS junk
+.DS_Store
+
+# Python (future-proofing for later upgrades)
+__pycache__/
+*.pyc
+
+# Node (future-proofing if you expand CLI tools)
+node_modules/
+
+# Build artifacts
+build/
+dist/
+
+# Secrets (VERY important if you expand later)
+.env
+*.key
+*.pem
+
+# Kevin OS runtime cache (if you add later)
+.cache/
